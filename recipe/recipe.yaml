@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: vcglib
-  version: "2025.07"
+  version: "2026.12"
 
 package:
   name: ${{ name }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/cnr-isti-vclab/vcglib/archive/refs/tags/${{ version }}.tar.gz
-  sha256: e49fc9342d5476b3e39a5e1939b965b57c91d7a17b4f97b8c5eaf01228b16cf0
+  sha256: 8f9758b21b5e810f512e22de80acd3455db9b42d8871a6eaeff79346ae363cb0
   patches:
     # use conda-forge's openfbx (0.9 API) instead of the copy in wrap/openfbx
     - use-conda-forge-openfbx.patch
