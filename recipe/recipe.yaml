@@ -25,8 +25,8 @@ build:
     # installed: Eigen (eigenlib/; its only user, vcg/math/eigen.h, is Eigen-2
     # era code that does not compile with Eigen 3+) and OpenFBX incl. miniz
     # (wrap/openfbx; wrap/io_trimesh/import_fbx.h is patched to use openfbx).
-    # NEWUOA (wrap/newuoa) and Tsai (wrap/tsai) have no conda-forge package
-    # with this API; they stay, with their licenses packaged.
+    # NEWUOA (wrap/newuoa) has no conda-forge package with this API; it stays,
+    # with its license packaged.
     - if: unix
       then:
         - mkdir -p $PREFIX/include/vcglib
@@ -83,13 +83,12 @@ about:
     simplification of triangle meshes (used by MeshLab and OpenMVS). Headers
     are installed under include/vcglib and use conda-forge's eigen and
     openfbx.
-  # VCG: GPL-3.0 text, files GPL-2.0-or-later; wrap/tsai: GPL-2.0-or-later;
+  # VCG: GPL-3.0 text, files GPL-2.0-or-later;
   # wrap/newuoa: MIT; wrap/nanoply: MPL-2.0 (license notices are in those headers)
   license: GPL-3.0-or-later AND GPL-2.0-or-later AND MIT AND MPL-2.0
   license_file:
     - LICENSE.txt
     - wrap/newuoa/include/newuoa.h
-    - wrap/tsai/tsaimethods.h
     - wrap/nanoply/include/nanoply.hpp
 
 extra:
