@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: vcglib
-  version: "2025.07"
+  version: "2026.12"
 
 package:
   name: ${{ name }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/cnr-isti-vclab/vcglib/archive/refs/tags/${{ version }}.tar.gz
-  sha256: e49fc9342d5476b3e39a5e1939b965b57c91d7a17b4f97b8c5eaf01228b16cf0
+  sha256: 8f9758b21b5e810f512e22de80acd3455db9b42d8871a6eaeff79346ae363cb0
   patches:
     # use conda-forge's openfbx (0.9 API) instead of the copy in wrap/openfbx
     - use-conda-forge-openfbx.patch
@@ -22,21 +22,28 @@ build:
   # %PREFIX%\Library\include on Windows (noarch_platforms in conda-forge.yml)
   script:
     # Header-only. Bundled third-party code that conda-forge packages is not
-    # installed: Eigen (eigenlib/; its only user, vcg/math/eigen.h, is Eigen-2
-    # era code that does not compile with Eigen 3+) and OpenFBX incl. miniz
-    # (wrap/openfbx; wrap/io_trimesh/import_fbx.h is patched to use openfbx).
-    # NEWUOA (wrap/newuoa) and Tsai (wrap/tsai) have no conda-forge package
-    # with this API; they stay, with their licenses packaged.
+    # installed: Eigen (eigenlib/) and OpenFBX incl. miniz (wrap/openfbx;
+    # wrap/io_trimesh/import_fbx.h is patched to use openfbx). The only headers
+    # that include eigenlib/ directly are dropped too: vcg/math/eigen.h (Eigen-2
+    # era code, does not compile with Eigen 3+), its plugin headers
+    # eigen_matrix{,base}_addons.h, and vcg/space/old_point{,2,3,4}.h, its only
+    # includers. Nothing else includes any of them.
+    # NEWUOA (wrap/newuoa) has no conda-forge package with this API; it stays,
+    # with its license packaged.
     - if: unix
       then:
         - mkdir -p $PREFIX/include/vcglib
         - cp -R vcg wrap img $PREFIX/include/vcglib/
         - rm -r $PREFIX/include/vcglib/wrap/openfbx
+        - rm $PREFIX/include/vcglib/vcg/math/eigen.h $PREFIX/include/vcglib/vcg/math/eigen_matrix_addons.h $PREFIX/include/vcglib/vcg/math/eigen_matrixbase_addons.h
+        - rm $PREFIX/include/vcglib/vcg/space/old_point.h $PREFIX/include/vcglib/vcg/space/old_point2.h $PREFIX/include/vcglib/vcg/space/old_point3.h $PREFIX/include/vcglib/vcg/space/old_point4.h
       else:
         - xcopy /E /I /Q vcg %LIBRARY_INC%\vcglib\vcg
         - xcopy /E /I /Q wrap %LIBRARY_INC%\vcglib\wrap
         - xcopy /E /I /Q img %LIBRARY_INC%\vcglib\img
         - rmdir /S /Q %LIBRARY_INC%\vcglib\wrap\openfbx
+        - del /Q %LIBRARY_INC%\vcglib\vcg\math\eigen.h %LIBRARY_INC%\vcglib\vcg\math\eigen_matrix_addons.h %LIBRARY_INC%\vcglib\vcg\math\eigen_matrixbase_addons.h
+        - del /Q %LIBRARY_INC%\vcglib\vcg\space\old_point.h %LIBRARY_INC%\vcglib\vcg\space\old_point2.h %LIBRARY_INC%\vcglib\vcg\space\old_point3.h %LIBRARY_INC%\vcglib\vcg\space\old_point4.h
 
 requirements:
   run:
@@ -63,6 +70,9 @@ tests:
         not_exists:
           - "**/vcglib/wrap/openfbx/**"
           - "**/vcglib/eigenlib/**"
+          - "**/vcglib/vcg/math/eigen.h"
+          - "**/vcglib/vcg/math/eigen_matrix*_addons.h"
+          - "**/vcglib/vcg/space/old_point*.h"
   - script:
       - if: unix
         then: ${CXX} -std=c++17 -fsyntax-only -I$PREFIX/include/vcglib -I$PREFIX/include/eigen3 -I$PREFIX/include test.cpp
@@ -83,13 +93,12 @@ about:
     simplification of triangle meshes (used by MeshLab and OpenMVS). Headers
     are installed under include/vcglib and use conda-forge's eigen and
     openfbx.
-  # VCG: GPL-3.0 text, files GPL-2.0-or-later; wrap/tsai: GPL-2.0-or-later;
+  # VCG: GPL-3.0 text, files GPL-2.0-or-later;
   # wrap/newuoa: MIT; wrap/nanoply: MPL-2.0 (license notices are in those headers)
   license: GPL-3.0-or-later AND GPL-2.0-or-later AND MIT AND MPL-2.0
   license_file:
     - LICENSE.txt
     - wrap/newuoa/include/newuoa.h
-    - wrap/tsai/tsaimethods.h
     - wrap/nanoply/include/nanoply.hpp
 
 extra:
