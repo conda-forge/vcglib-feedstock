@@ -22,9 +22,12 @@ build:
   # %PREFIX%\Library\include on Windows (noarch_platforms in conda-forge.yml)
   script:
     # Header-only. Bundled third-party code that conda-forge packages is not
-    # installed: Eigen (eigenlib/; its only user, vcg/math/eigen.h, is Eigen-2
-    # era code that does not compile with Eigen 3+) and OpenFBX incl. miniz
-    # (wrap/openfbx; wrap/io_trimesh/import_fbx.h is patched to use openfbx).
+    # installed: Eigen (eigenlib/) and OpenFBX incl. miniz (wrap/openfbx;
+    # wrap/io_trimesh/import_fbx.h is patched to use openfbx). The only headers
+    # that include eigenlib/ directly are dropped too: vcg/math/eigen.h (Eigen-2
+    # era code, does not compile with Eigen 3+), its plugin headers
+    # eigen_matrix{,base}_addons.h, and vcg/space/old_point{,2,3,4}.h, its only
+    # includers. Nothing else includes any of them.
     # NEWUOA (wrap/newuoa) has no conda-forge package with this API; it stays,
     # with its license packaged.
     - if: unix
@@ -32,11 +35,15 @@ build:
         - mkdir -p $PREFIX/include/vcglib
         - cp -R vcg wrap img $PREFIX/include/vcglib/
         - rm -r $PREFIX/include/vcglib/wrap/openfbx
+        - rm $PREFIX/include/vcglib/vcg/math/eigen.h $PREFIX/include/vcglib/vcg/math/eigen_matrix_addons.h $PREFIX/include/vcglib/vcg/math/eigen_matrixbase_addons.h
+        - rm $PREFIX/include/vcglib/vcg/space/old_point.h $PREFIX/include/vcglib/vcg/space/old_point2.h $PREFIX/include/vcglib/vcg/space/old_point3.h $PREFIX/include/vcglib/vcg/space/old_point4.h
       else:
         - xcopy /E /I /Q vcg %LIBRARY_INC%\vcglib\vcg
         - xcopy /E /I /Q wrap %LIBRARY_INC%\vcglib\wrap
         - xcopy /E /I /Q img %LIBRARY_INC%\vcglib\img
         - rmdir /S /Q %LIBRARY_INC%\vcglib\wrap\openfbx
+        - del /Q %LIBRARY_INC%\vcglib\vcg\math\eigen.h %LIBRARY_INC%\vcglib\vcg\math\eigen_matrix_addons.h %LIBRARY_INC%\vcglib\vcg\math\eigen_matrixbase_addons.h
+        - del /Q %LIBRARY_INC%\vcglib\vcg\space\old_point.h %LIBRARY_INC%\vcglib\vcg\space\old_point2.h %LIBRARY_INC%\vcglib\vcg\space\old_point3.h %LIBRARY_INC%\vcglib\vcg\space\old_point4.h
 
 requirements:
   run:
@@ -63,6 +70,9 @@ tests:
         not_exists:
           - "**/vcglib/wrap/openfbx/**"
           - "**/vcglib/eigenlib/**"
+          - "**/vcglib/vcg/math/eigen.h"
+          - "**/vcglib/vcg/math/eigen_matrix*_addons.h"
+          - "**/vcglib/vcg/space/old_point*.h"
   - script:
       - if: unix
         then: ${CXX} -std=c++17 -fsyntax-only -I$PREFIX/include/vcglib -I$PREFIX/include/eigen3 -I$PREFIX/include test.cpp
